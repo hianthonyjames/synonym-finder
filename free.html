@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Synonym Finder · Free</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233F4749'/%3E%3Crect x='26' y='12' width='12' height='26' rx='6' fill='%23FCFCFB'/%3E%3Cpath d='M18 30a14 14 0 0 0 28 0M32 44v8' stroke='%23DFDFDC' stroke-width='3.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F7F7F5;--card:#FCFCFB;--head:#141414;--body:#464644;--label:#5A5A57;--line:#DFDFDC;--acc:#3F4749;--onacc:#ffffff}
+@media(prefers-color-scheme:dark){:root{--bg:#121212;--card:#1B1B1A;--head:#F7F7F5;--body:#C8C8C5;--label:#A7A7A3;--line:#2D2D2C;--acc:#919DA0;--onacc:#121212}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--body);font:400 17px/1.5 "Source Serif 4",ui-serif,Georgia,serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+button,input{font-family:inherit}
+.app{max-width:480px;margin:0 auto;padding:40px 20px 40px}
+.top{text-align:center}
+h1{font-size:15px;font-weight:600;margin:0 0 32px;color:var(--label)}
+.mic{width:104px;height:104px;border-radius:50%;border:0;background:var(--acc);color:var(--onacc);cursor:pointer;display:grid;place-items:center;margin:0 auto;box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 35%,transparent);transition:transform .2s ease}
+.mic:hover{transform:scale(1.04)}
+.mic:active{transform:scale(.97)}
+.mic:focus-visible{outline:2px solid var(--acc);outline-offset:6px}
+.mic svg{width:36px;height:36px}
+.mic.on{animation:ring 1.4s infinite}
+.mic:disabled{opacity:.4;cursor:default}
+@keyframes ring{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 35%,transparent)}100%{box-shadow:0 0 0 22px transparent}}
+@media(prefers-reduced-motion:reduce){.mic.on{animation:none}}
+.status{margin:18px 0 24px;min-height:24px;color:var(--label);font-size:15px}
+form{display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 4px 4px 18px}
+form:focus-within{border-color:var(--label)}
+input{flex:1;font-size:17px;border:0;padding:8px 0;min-height:40px;background:transparent;color:var(--head)}
+input::placeholder{color:var(--label)}
+input:focus{outline:0}
+.go{font-size:15px;font-weight:600;border:0;border-radius:999px;padding:0 20px;min-height:40px;background:var(--acc);color:var(--onacc);cursor:pointer}
+.go:hover{filter:brightness(1.1)}
+.go:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.res{margin-top:28px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px 22px 10px}
+.word{font-size:clamp(34px,9vw,44px);font-weight:600;color:var(--head);letter-spacing:-.02em;line-height:1.05;margin:0 0 4px;overflow-wrap:anywhere}
+.hint{font-size:14px;color:var(--label);margin:0}
+h2{font-size:14px;font-weight:600;margin:26px 0 2px;color:var(--label)}
+ul{list-style:none;margin:0;padding:0}
+li button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--body);font-size:19px;padding:10px 2px;min-height:46px;cursor:pointer;transition:background .15s,padding .15s}
+li:last-child button{border-bottom:0}
+li button span{flex:1}
+li button:hover{background:color-mix(in srgb,var(--line) 45%,transparent);padding-left:10px;color:var(--head)}
+li button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px;border-radius:6px}
+li button small{font-size:13px;color:var(--label);white-space:nowrap}
+li button.ok{background:var(--acc);color:var(--onacc);padding-left:10px;border-radius:6px}
+li button.ok small{color:var(--onacc)}
+.empty{color:var(--label);padding:10px 0;margin:0}
+.load{display:flex;gap:10px;align-items:center;color:var(--label);padding:20px 0;font-size:15px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--label);animation:p .7s infinite alternate}
+@keyframes p{to{opacity:.15}}
+.foot{text-align:center;font-size:14px;color:var(--label);margin-top:24px}
+a{color:var(--acc);text-decoration:underline;text-underline-offset:3px}
+a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="app">
+  <section class="top">
+    <h1>Synonym Finder · Free</h1>
+    <button class="mic" id="mic" type="button" aria-label="Tap and say a word">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/></svg>
+    </button>
+    <p class="status" id="status">Tap the button and say a word</p>
+    <form id="f" autocomplete="off">
+      <input id="q" placeholder="…or type a word" aria-label="Word" autocapitalize="none" spellcheck="false">
+      <button class="go" type="submit">Go</button>
+    </form>
+  </section>
+  <section class="res" id="out" aria-live="polite"></section>
+  <p class="foot" id="foot">Tap any synonym to copy it. Example shown until your first search. <br>Free version, powered by open word lists. For smarter results, try the <a href="./">full version</a>.</p>
+</div>
+<script>
+// Free version: uses Datamuse (api.datamuse.com) and the Free Dictionary API
+// (api.dictionaryapi.dev). No key, no account, no cost.
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const out=$('#out'),mic=$('#mic'),st=$('#status'),q=$('#q'),foot=$('#foot');
+const CATS=[['standard','Standard / Direct'],['elevated','Elevated / Sharp'],['casual','Related phrases']];
+const EXAMPLE={word:'undue',standard:['excessive','unnecessary','inappropriate','unreasonable','improper'],elevated:['immoderate','undeserved','exorbitant','inordinate','unjustified'],casual:['over the top']};
+
+// Finds synonyms using two free word services, then sorts them:
+// Standard = the most common words, Elevated = the rarer ones, Related phrases = multi-word matches.
+async function freeLookup(word){
+  const w=word.toLowerCase().trim(),e=encodeURIComponent(w);
+  const dm=async p=>{const r=await fetch('https://api.datamuse.com/words?'+p);if(!r.ok)throw new Error('svc');return r.json()};
+  const wk=async()=>{try{const r=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+e);return r.ok?await r.json():[]}catch(_){return[]}};
+  const [info,ml,dict]=await Promise.all([dm('sp='+e+'&md=p&max=1'),dm('ml='+e+'&md=fp&max=100'),wk()]);
+  const P={n:'noun',v:'verb',adj:'adjective',adv:'adverb'};
+  const main=info[0]&&info[0].word===w?(info[0].tags||[]).find(t=>P[t]):null;
+  const BAD=/piss|shit|fuck|damn|crap|orgasm|bitch|\bass\b|arse|cock|dick|\btit|bastard|slut|whore|wank|bollock|horny|sexy|busty|boob|mastic/;
+  const ok=k=>k&&k!==w&&!/[^a-z' -]/.test(k)&&!BAD.test(k)&&k.split(' ').length<=4;
+  const stem=s=>s.slice(0,Math.max(4,s.length-3));
+  const sameRoot=k=>!k.includes(' ')&&(k.startsWith(stem(w))||w.startsWith(stem(k)));
+  const freqMap=new Map(ml.map(x=>{const t=(x.tags||[]).find(t=>t.startsWith('f:'));return [x.word.toLowerCase(),t?parseFloat(t.slice(2)):0]}));
+  const freq=k=>freqMap.get(k)||0;
+  const W=[];
+  for(const en of (Array.isArray(dict)?dict:[]))for(const m of en.meanings||[]){
+    if(main&&m.partOfSpeech!==P[main])continue;
+    for(const s of [...(m.synonyms||[]),...(m.definitions||[]).flatMap(d=>d.synonyms||[])]){const k=s.toLowerCase();if(ok(k)&&!W.includes(k))W.push(k)}
+  }
+  const D=ml.filter(x=>{const k=x.word.toLowerCase();const p=(x.tags||[]).filter(t=>P[t]);return ok(k)&&(!main||p.includes(main)||(k.includes(' ')&&!p.length))});
+  const tied=D.filter(x=>x.score===(D[0]&&D[0].score)).length>12;
+  const pool=[],phrases=[];
+  const add=k=>{if(pool.includes(k)||phrases.includes(k)||sameRoot(k))return;if(k.includes(' '))phrases.push(k);else if(freq(k)>=0.1)pool.push(k)};
+  W.forEach(add);
+  if(pool.length<12)(tied&&W.length?D.filter(x=>W.includes(x.word.toLowerCase())):D.slice(0,25)).forEach(x=>add(x.word.toLowerCase()));
+  if(pool.length<6)D.slice(0,40).forEach(x=>add(x.word.toLowerCase()));
+  const top=pool.slice(0,12);
+  const standard=[...top].sort((a,b)=>freq(b)-freq(a)).slice(0,5);
+  const elevated=top.filter(k=>!standard.includes(k)).sort((a,b)=>freq(a)-freq(b)).slice(0,5);
+  return {word:w,standard,elevated,casual:phrases.slice(0,5)};
+}
+let busy=false,listening=false;
+const say=t=>{st.textContent=t};
+
+function render(d){
+  out.innerHTML=`<p class="word">${esc(d.word)}</p><p class="hint">Tap a word to copy it</p>`+
+   CATS.map(([k,t])=>{const l=Array.isArray(d[k])?d[k]:[];return `<h2>${t}</h2>`+(l.length?`<ul>${l.map(w=>`<li><button type="button" data-w="${esc(w)}"><span>${esc(w)}</span><small></small></button></li>`).join('')}</ul>`:'<p class="empty">None found.</p>')}).join('');
+}
+
+async function lookup(word){
+  word=String(word||'').trim().replace(/^[^A-Za-z']+|[^A-Za-z']+$/g,'').replace(/\s+/g,' ');
+  if(!word||busy)return;
+  q.value=word;
+  busy=true;mic.disabled=true;say(`Finding synonyms for “${word}”…`);
+  out.innerHTML=`<p class="word">${esc(word)}</p><div class="load"><span class="dot"></span>Looking up synonyms…</div>`;
+  try{
+    const d=await freeLookup(word);
+    if(!d.standard.length&&!d.elevated.length&&!d.casual.length){out.innerHTML='';say(`No synonyms found for “${word}”. Check the spelling or try another word.`);return}
+    render(d);say('Tap the button and say another word');
+    foot.firstChild.textContent='Tap any synonym to copy it. ';
+  }catch(e){
+    out.innerHTML='';
+    say('Couldn’t reach the word service. Check your internet and try again.');
+  }finally{busy=false;mic.disabled=false}
+}
+
+// Voice: the browser's own speech recognition (Chrome, Edge, Safari)
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null;
+if(SR){
+  rec=new SR();rec.lang='en-US';rec.interimResults=true;rec.maxAlternatives=1;rec.continuous=false;
+  let heard='';
+  rec.onstart=()=>{heard='';listening=true;mic.classList.add('on');say('Listening… say a word')};
+  rec.onresult=e=>{const r=e.results[e.results.length-1];heard=r[0].transcript;if(!r.isFinal)say('Heard: '+heard)};
+  rec.onerror=e=>{
+    if(e.error==='not-allowed'||e.error==='service-not-allowed'){rec=null;say('Microphone access was blocked. Allow it in your browser settings, or type the word.')}
+    else if(e.error==='no-speech')say('Didn’t catch that. Tap and try again.');
+    else say('Voice didn’t work that time. Tap and try again, or type the word.');
+  };
+  rec.onend=()=>{listening=false;mic.classList.remove('on');if(heard){const w=heard;heard='';lookup(w)}};
+}
+
+// Fallback: the device's own voice typing types into the box, then we look it up
+const ua=navigator.userAgent;
+const plat=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'ios':/Mac/.test(ua)?'mac':/Windows/.test(ua)?'win':/Android/.test(ua)?'android':'other';
+let osDictate=false,osT=null;
+function useSystemDictation(){
+  const tips={mac:'Press the microphone key (or Fn twice), then say the word.',win:'Press Windows key + H, then say the word.',ios:'Tap the mic on your keyboard, then say the word.',android:'Tap the mic on your keyboard, then say the word.'};
+  q.value='';q.focus();osDictate=true;say(tips[plat]||'Type the word below.');
+}
+q.addEventListener('input',()=>{if(!osDictate)return;clearTimeout(osT);osT=setTimeout(()=>{if(q.value.trim()){osDictate=false;lookup(q.value)}},1400)});
+q.addEventListener('keydown',e=>{if(e.key==='Enter')osDictate=false});
+
+mic.addEventListener('click',()=>{
+  if(busy)return;
+  if(listening){rec&&rec.stop();return}
+  if(rec){try{rec.start()}catch(e){useSystemDictation()}}
+  else useSystemDictation();
+});
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&document.activeElement!==q&&!e.repeat&&!(e.target.closest&&e.target.closest('button'))){e.preventDefault();mic.click()}});
+$('#f').addEventListener('submit',e=>{e.preventDefault();lookup(q.value)});
+
+out.addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-w]');if(!b)return;
+  const sm=b.querySelector('small');
+  try{await navigator.clipboard.writeText(b.dataset.w);b.classList.add('ok');sm.textContent='Copied';setTimeout(()=>{b.classList.remove('ok');sm.textContent=''},1200)}catch(err){sm.textContent='Copy failed'}
+});
+
+render(EXAMPLE);
+}
+</script>
+</body>
+</html>

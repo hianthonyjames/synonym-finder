@@ -55,6 +55,8 @@ li button.ok small{color:var(--onacc)}
 .dot{width:6px;height:6px;border-radius:50%;background:var(--label);animation:p .7s infinite alternate}
 @keyframes p{to{opacity:.15}}
 .foot{text-align:center;font-size:14px;color:var(--label);margin-top:24px}
+a{color:var(--acc);text-decoration:underline;text-underline-offset:3px}
+a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -71,7 +73,7 @@ li button.ok small{color:var(--onacc)}
     </form>
   </section>
   <section class="res" id="out" aria-live="polite"></section>
-  <p class="foot" id="foot">Tap any synonym to copy it. Example shown until your first search.</p>
+  <p class="foot" id="foot">Tap any synonym to copy it. Example shown until your first search. <br>Daily limit reached? Try the <a href="free">free version</a>.</p>
 </div>
 <script>
 // ▼ Paste your Cloudflare Worker address between the quotes (see SETUP.md, step 4)
@@ -103,7 +105,7 @@ async function lookup(word){
     const d=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(d.error||'That lookup failed. Please try again.');
     render(d);say('Tap the button and say another word');
-    foot.textContent='Tap any synonym to copy it.';
+    foot.firstChild.textContent='Tap any synonym to copy it. ';
   }catch(e){
     out.innerHTML='';
     say(e instanceof TypeError?'Couldn’t connect. Check your internet and try again.':e.message);
